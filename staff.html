@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff6a00%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매점 스태프 시작 화면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/common.css">
+<style>
+/* 스태프 시작 화면 — 기기마다 맡을 화면을 고르고, 벽에 붙일 QR 안내문을 인쇄 */
+body{background:var(--bg);min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:36px max(4vw,16px) 90px}
+h1{font-size:clamp(28px,4vw,40px);font-weight:850}
+.lead{color:var(--mute);margin:8px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.go{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:22px;background:var(--card);border:var(--edge);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;min-height:140px;transition:transform .15s}
+.go:hover{transform:translateY(-2px)}
+.go b{font-size:20px;font-weight:800}.go span{color:var(--mute);font-size:14px}
+.go::after{content:"→";margin-top:auto;font-weight:800;font-size:20px;color:var(--hot)}
+.go.hot{background:var(--hot);border-color:var(--hot);color:#fff}.go.hot span{color:#ffffffd9}.go.hot::after{color:#fff}
+.poster{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--card);border:var(--edge);border-radius:28px;padding:32px}
+.poster h2{font-size:clamp(32px,5vw,54px);line-height:1.05;font-weight:900;letter-spacing:-.04em}
+.poster h2 em{font-style:normal;color:var(--hot)}
+.poster p{font-size:18px;margin:14px 0 0;line-height:1.7}
+#qr{background:#fff;padding:18px;border-radius:20px;justify-self:center;width:min(100%,300px);aspect-ratio:1;display:grid;place-items:center;border:6px solid var(--hot)}
+#qr img,#qr canvas{width:100%!important;height:auto!important}
+.url{font-family:var(--num);font-size:13px;color:var(--mute);word-break:break-all;margin-top:10px;text-align:center}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:640px){.poster{grid-template-columns:1fr}}
+.warnbox{margin-top:12px;background:var(--hot-soft);color:var(--hot2);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.55}
+/* 인쇄·저장 선택 창 */
+.scrim{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:20px}
+.dlg{background:var(--bg);border-radius:24px;padding:24px;width:min(460px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.dlg h2{font-size:22px}
+.dlg .pv{width:100%;max-height:36vh;object-fit:contain;border:var(--edge);border-radius:14px;display:block;background:#fff}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:14px 16px;border-radius:16px;border:var(--edge);background:var(--card);min-height:64px}
+.choice:hover{border-color:var(--ink)}
+.choice b{display:block;font-size:16px}.choice span{color:var(--mute);font-size:13px}
+.choice i{font-style:normal;font-size:12px;font-weight:800;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--hot-soft);color:var(--hot2);flex:none}
+.dlg .hint{color:var(--mute);font-size:13px;margin:0}
+#printImg{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body>*{display:none!important}
+  #printImg{display:block!important;width:100%;height:auto;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>매점 스태프 시작 화면</h1>
+  <p class="lead">기기마다 맡을 화면을 하나씩 여세요. 열린 화면은 그 기기에 PIN과 설정이 기억됩니다.</p>
+  <div class="grid">
+    <a class="go hot" href="counter.html"><b>매대 주문 접수</b><span>음료 만드는 쪽 태블릿 · 직원 PIN</span></a>
+    <a class="go" href="board.html"><b>주문 안내판</b><span>손님 쪽 태블릿 · 띵동과 음성 호출</span></a>
+    <a class="go" href="admin.html"><b>관리자</b><span>메뉴·재고, 정산, 마감, 설정 · 관리자 PIN</span></a>
+    <a class="go" href="index.html"><b>손님 주문 화면</b><span>QR로 열리는 화면 미리 보기</span></a>
+  </div>
+
+  <section class="poster" aria-label="벽에 붙일 QR 안내문">
+    <div>
+      <h2 id="pTitle">수련회 매점<br><em>폰으로 주문</em>하세요</h2>
+      <p>① 카메라로 QR을 찍어요<br>② 메뉴를 골라 주문해요<br>③ 번호가 불리면 매대에서 받아요</p>
+      <p class="mute" style="font-size:15px">카카오톡 스캐너보다 기본 카메라 앱으로 찍어 주세요.</p>
+    </div>
+    <div><div id="qr" role="img" aria-label="주문 화면 QR 코드"></div><p class="url" id="url"></p></div>
+  </section>
+  <p class="warnbox" id="where" hidden></p>
+  <div class="toolbar"><button class="btn hot" id="print">QR 안내문 저장·인쇄</button><button class="btn" id="copy">주문 주소 복사</button></div>
+</main>
+
+<div class="scrim" id="dlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+    <h2 id="dlg-t">QR 안내문을 어떻게 할까요?</h2>
+    <img class="pv" id="pv" alt="QR 안내문 미리 보기">
+    <button class="choice" data-act="png"><i>PNG</i><span><b>이미지로 저장</b><span>PNG 파일 · 단톡방 공유나 디자인 수정용</span></span></button>
+    <button class="choice" data-act="pdf"><i>PDF</i><span><b>PDF로 저장</b><span>A4 한 장 · 인쇄소에 맡기거나 보관용</span></span></button>
+    <button class="choice" data-act="print"><i>인쇄</i><span><b>프린터로 인쇄</b><span>바로 인쇄 창을 엽니다 · A4 세로</span></span></button>
+    <p class="hint" id="dlgHint">파일이 저장되지 않으면 위 미리 보기를 길게 누르거나 오른쪽 클릭해 저장할 수 있어요.</p>
+    <button class="btn" id="dlgClose">닫기</button>
+  </div>
+</div>
+<img id="printImg" alt="">
+
+<script src="assets/config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/api.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const url = new URL('index.html', location.href).href;
+let shopName = '수련회 매점', posterURL = '', posterJPG = '';
+$('url').textContent = url;
+try{ new QRCode($('qr'), {text:url, width:512, height:512, correctLevel:QRCode.CorrectLevel.M}); }
+catch(e){ $('qr').textContent = 'QR 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; }
+
+// 지금 주소가 손님이 열 수 없는 주소면 알려 줌
+const host = location.hostname;
+const PREVIEW = /claude\.ai|claudeusercontent\.com/.test(location.hostname);
+if(PREVIEW) $('dlgHint').textContent = '지금은 Claude 미리 보기 화면이라 파일 저장과 인쇄 창이 막혀 있을 수 있어요. 깃허브에 올린 주소에서는 바로 동작합니다. 급하면 위 미리 보기를 길게 누르거나 오른쪽 클릭해 저장하세요.';
+if(location.protocol==='file:') { $('where').hidden = false; $('where').textContent = '지금은 내 컴퓨터 파일로 열려 있어서 다른 폰에서는 이 QR이 열리지 않아요. 깃허브 등에 올린 뒤 이 화면을 다시 열면 실제 주소로 QR이 만들어집니다.'; }
+else if(/claude\.ai|claudeusercontent\.com/.test(host) || host==='localhost' || host==='127.0.0.1') { $('where').hidden = false; $('where').textContent = '지금은 미리 보기 주소라서 QR을 찍으면 Claude 로그인이 필요하거나 열리지 않아요. 깃허브 페이지에 올린 뒤 그 주소에서 이 화면을 열면 누구나 열 수 있는 주소로 QR이 만들어집니다.'; }
+
+/* ---------- 안내문 그림 만들기 (A4 세로, 150dpi) ---------- */
+const FONT = getComputedStyle(document.body).fontFamily;
+function wrapText(g, text, maxW){
+  const out = []; let line = '';
+  for(const ch of text){ if(g.measureText(line+ch).width > maxW && line){ out.push(line); line = ch; } else line += ch; }
+  if(line) out.push(line); return out;
+}
+async function makePoster(){
+  try{ await document.fonts.ready; }catch(e){}
+  const W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), O = '#ff6a00', K = '#111111', M = '#6f6f6c';
+  g.fillStyle = '#ffffff'; g.fillRect(0,0,W,H);
+  g.fillStyle = O; g.fillRect(0,0,W,22);                         // 맨 위 오렌지 띠
+  g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  g.fillStyle = K; g.font = `900 104px ${FONT}`;
+  let y = 250; for(const ln of wrapText(g, shopName, W-160)){ g.fillText(ln, W/2, y); y += 118; }
+  g.font = `900 104px ${FONT}`;                                   // '폰으로 주문'은 오렌지, '하세요'는 블랙
+  const a = '폰으로 주문', b = '하세요', wa = g.measureText(a).width, wb = g.measureText(b).width, x0 = (W-wa-wb)/2;
+  g.textAlign = 'left'; g.fillStyle = O; g.fillText(a, x0, y); g.fillStyle = K; g.fillText(b, x0+wa, y);
+  // QR
+  const q = $('qr').querySelector('canvas') || $('qr').querySelector('img');
+  const qs = 640, qx = (W-qs)/2, qy = y + 90;
+  g.fillStyle = O; roundRect(g, qx-34, qy-34, qs+68, qs+68, 44); g.fill();
+  g.fillStyle = '#ffffff'; roundRect(g, qx-20, qy-20, qs+40, qs+40, 32); g.fill();
+  if(q){ g.imageSmoothingEnabled = false; g.drawImage(q, qx, qy, qs, qs); }
+  // 안내 3단계
+  let sy = qy + qs + 150; g.textAlign = 'center'; g.fillStyle = K; g.font = `700 50px ${FONT}`;
+  ['① 카메라로 QR을 찍어요','② 메뉴를 골라 주문해요','③ 번호가 불리면 매대에서 받아요'].forEach(t=>{ g.fillText(t, W/2, sy); sy += 76; });
+  g.fillStyle = M; g.font = `500 34px ${FONT}`; g.fillText('카카오톡 스캐너보다 기본 카메라 앱으로 찍어 주세요', W/2, sy + 30);
+  g.font = `500 24px ${FONT}`; wrapText(g, url, W-200).forEach((ln,i)=>g.fillText(ln, W/2, H-90+i*32));
+  return c;
+}
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function download(href, name){ const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function loadJsPDF(){
+  return window.jspdf ? Promise.resolve() : new Promise((res,rej)=>{ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload = res; s.onerror = ()=>rej(new Error('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')); document.head.appendChild(s); });
+}
+const fileBase = () => (shopName.replace(/[\\/:*?"<>|\s]+/g,'_') || '매점') + '_QR안내문';
+
+$('print').addEventListener('click', async ()=>{
+  $('dlg').hidden = false; $('pv').removeAttribute('src');
+  const c = await makePoster(); posterURL = c.toDataURL('image/png'); posterJPG = c.toDataURL('image/jpeg', 0.9);
+  $('pv').src = posterURL; $('printImg').src = posterURL;
+});
+$('dlg').addEventListener('click', async e=>{
+  if(e.target.id==='dlg' || e.target.id==='dlgClose'){ $('dlg').hidden = true; return; }
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  if(!posterURL){ POS.toast('안내문을 만드는 중이에요. 잠시 후 다시 눌러 주세요.'); return; }
+  const act = b.dataset.act;
+  if(act==='png'){ download(posterURL, fileBase()+'.png'); POS.toast('이미지를 저장했어요'); }
+  if(act==='pdf'){
+    try{
+      await loadJsPDF();
+      const doc = new window.jspdf.jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+      doc.addImage(posterJPG, 'JPEG', 0, 0, 210, 297);
+      doc.save(fileBase()+'.pdf'); POS.toast('PDF를 저장했어요');
+    }catch(err){ POS.toast(err.message,'bad'); }
+  }
+  if(act==='print'){
+    $('dlg').hidden = true;
+    // 인쇄용 그림이 다 그려진 뒤 인쇄 창을 엶
+    const go = ()=>{ try{ window.print(); }catch(err){ POS.toast('이 화면에서는 인쇄 창을 열 수 없어요. 새 창에서 열어 주세요.','bad'); } };
+    if($('printImg').complete) setTimeout(go, 50); else $('printImg').onload = ()=>setTimeout(go, 50);
+  }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('dlg').hidden = true; });
+$('copy').addEventListener('click', ()=>{ navigator.clipboard.writeText(url).then(()=>POS.toast('주소를 복사했어요'), ()=>POS.toast(url)); });
+POS.api('menu').then(d=>{ if(d.shopName){ shopName = d.shopName; $('pTitle').innerHTML = POS.esc(d.shopName) + '<br><em>폰으로 주문</em>하세요'; } }, ()=>{});
+}
+</script>
+</body>
+</html>

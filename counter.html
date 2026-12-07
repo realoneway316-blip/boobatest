@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff6a00%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매대 주문 접수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/common.css">
+<style>
+/* 매대 화면 — 주문표 꽂이. 연한 회색 작업대 위에 흰 주문표 카드, 지금 고른 주문만 오렌지 테두리 */
+/* 처음으로 버튼 */
+.home{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;color:var(--mute);text-decoration:none}
+.home:hover{color:var(--ink)}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px max(2.5vw,14px) 12px}
+header h1{font-size:clamp(22px,2.4vw,28px);margin-inline-end:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;background:var(--panel);padding:4px;border-radius:14px}
+.tabs .btn{border:0;min-height:40px;border-radius:10px;background:transparent}
+.tabs .btn[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs b{font-family:var(--num);margin-inline-start:6px;font-weight:800}
+.tabs .btn[aria-selected=false] b{color:var(--hot2)}
+.sp{flex:1}
+.live{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 20%,transparent)}
+.live.bad i{background:var(--late);box-shadow:0 0 0 4px color-mix(in srgb,var(--late) 20%,transparent)}
+header .btn:not(.tabs .btn){background:var(--card)}
+header #snd[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sum{margin:0 max(2.5vw,14px) 14px;padding:12px 16px;border-radius:16px;background:var(--card);border:var(--edge);display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.sum .t{font-weight:800;font-size:14px;margin-inline-end:6px}
+.sum span:not(.t){white-space:nowrap;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.sum span b{font-family:var(--num);font-size:16px;font-weight:850;margin-inline-start:6px;color:var(--hot2)}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;padding:0 max(2.5vw,14px) 70px}
+.list{display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:calc(100vh - 180px);padding:2px 2px 8px}
+.ticket{text-align:start;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:16px 18px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow);min-height:88px;width:100%;color:var(--ink);transition:border-color .15s,background .15s}
+.ticket .no{font:900 36px/1 var(--num);letter-spacing:-.03em;grid-row:span 2}
+.ticket .who{font-weight:750}
+.ticket .it{color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket .el{font:800 15px var(--num);grid-row:span 2;white-space:nowrap;padding:6px 12px;border-radius:12px;background:var(--panel);text-align:center;line-height:1.25}
+.ticket .el small{display:block;font:650 11px var(--font);opacity:.75}
+.ticket.is-prep .el{background:var(--hot-soft);color:var(--hot2)}
+.ticket.warn .el{background:var(--warn);color:#2a1d00}
+.ticket.late .el{background:var(--late);color:#fff}
+.ticket[aria-pressed=true]{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 5%,var(--card))}
+.ticket.fresh{animation:in .9s ease-out 3}
+@keyframes in{50%{background:var(--hot-soft)}}
+.empty{color:var(--mute);padding:40px 6px;text-align:center;background:var(--card);border:1.5px dashed var(--line);border-radius:18px}
+.detail{border-radius:22px;background:var(--card);border:var(--edge);box-shadow:var(--shadow);padding:24px;display:flex;flex-direction:column;gap:14px;align-self:start;position:sticky;top:12px}
+.dh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.dh .no{font:900 clamp(52px,6vw,76px)/1 var(--num);letter-spacing:-.04em;color:var(--hot)}
+.chip{font-size:13px;font-weight:750;padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:16px;width:100%;text-align:start;padding:14px 16px;border-radius:16px;background:var(--card);border:var(--edge);min-height:64px;font-size:18px;color:var(--ink)}
+.item .q{font:900 28px var(--num);min-width:2.4em}
+.item .q small{font:650 14px var(--font);margin-inline-start:2px}
+.item .nm{font-weight:750}
+.item .opt{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.item .ck{margin-inline-start:auto;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--card);flex:none;display:grid;place-items:center}
+.item.done{opacity:.5}.item.done .nm{text-decoration:line-through}
+.item.done .ck{background:var(--hot);border-color:var(--hot)}
+.item.done .ck::after{content:"";width:9px;height:15px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);margin-inline-start:8px;vertical-align:2px}
+.memo{padding:12px 16px;border-radius:14px;background:var(--hot-soft);color:var(--ink);font-weight:600}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go{flex:1;min-height:70px;font-size:21px;font-weight:800;border-radius:18px}
+.hint{color:var(--mute);font-size:14px;margin:0}
+.sold{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.4);display:flex;justify-content:flex-end}
+.sold-box{background:var(--bg);width:min(520px,100%);height:100%;overflow:auto;padding:24px 20px 40px;display:flex;flex-direction:column;gap:14px;box-shadow:-20px 0 40px rgb(0 0 0/.12)}
+.sold-head{display:flex;align-items:center;gap:10px}.sold-head h2{font-size:26px;flex:1}
+.sold-box .hint{margin-top:-6px;line-height:1.6}
+.sg h3{font-size:14px;color:var(--mute);margin:14px 0 4px;font-weight:700}
+.si{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.si .top{display:flex;align-items:center;gap:8px}.si .top b{flex:1;font-size:17px;font-weight:750}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:650;display:inline-flex;align-items:center;gap:6px}
+.op small{font:650 13px var(--num);color:var(--mute)}
+.op[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.op[aria-pressed=true] small{color:inherit;opacity:.7}
+.op .x{font-size:12px;font-weight:800;color:var(--hot)}
+.mini{min-height:36px;font-size:13px;padding:0 12px;border-radius:999px}
+#soldBtn b{font-family:var(--num);background:var(--hot);color:#fff;border-radius:999px;padding:0 8px;margin-inline-start:4px;font-weight:800}
+@media(max-width:760px){.main{grid-template-columns:1fr}.list{max-height:none}.detail{position:static;order:-1}}
+</style>
+</head>
+<body>
+<div class="offline" id="offline" hidden>서버와 연결이 끊겼어요. 다시 연결하는 중…</div>
+<header>
+  <a class="btn home" href="staff.html" aria-label="스태프 시작 화면으로">← 처음으로</a>
+  <h1>매대 주문 접수</h1>
+  <div class="tabs" role="tablist">
+    <button class="btn" role="tab" data-v="make" aria-selected="true">제조 대기<b id="n-make">0</b></button>
+    <button class="btn" role="tab" data-v="ready" aria-selected="false">준비 완료<b id="n-ready">0</b></button>
+    <button class="btn" role="tab" data-v="log" aria-selected="false">오늘 처리<b id="n-log">0</b></button>
+  </div>
+  <span class="sp"></span>
+  <span class="live" id="live"><i></i><span>연결됨</span></span>
+  <button class="btn" id="soldBtn">품절 관리</button>
+  <button class="btn" id="snd" aria-pressed="true">알림음 켜짐</button>
+  <button class="btn ghost" id="lock">잠금</button>
+</header>
+<div class="sum" id="sum" aria-live="polite"></div>
+<main class="main">
+  <div class="list" id="list"></div>
+  <section class="detail" id="detail" aria-live="polite"></section>
+</main>
+<div class="sold" id="sold" hidden><div class="sold-box" role="dialog" aria-modal="true" aria-labelledby="sold-t">
+  <div class="sold-head"><h2 id="sold-t">품절 관리</h2><button class="btn" id="soldClose">닫기</button></div>
+  <p class="hint">재료가 떨어졌거나 잠시 못 파는 품목을 누르면 손님 화면에 '일시 품절'로 표시돼요. 남은 재고 숫자는 그대로 두고, 다시 누르면 판매가 재개됩니다. 손님 화면에는 20~30초 안에 반영돼요.</p>
+  <div id="soldList"><p class="hint">불러오는 중…</p></div>
+</div></div>
+<div class="gate" id="gate" hidden></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/api.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const { esc, won, toast } = POS;
+let pin = '', orders = [], view = 'make', sel = null, sound = POS.store.get('counterSound','1')==='1', ctx = null;
+let known = null, fresh = new Set(), checks = {}, armCancel = null, mutSeq = 0, fails = 0, timer = null;
+try{ checks = JSON.parse(POS.store.get('counterChecks','{}')); }catch(e){}
+
+const VIEWS = {
+  make: o => o.status==='new' || o.status==='prep',
+  ready: o => o.status==='ready',
+  log: o => o.status==='picked' || o.status==='cancel'
+};
+const lvl = o => { const m = POS.minsSince(o.at); return m>=10?'late':m>=5?'warn':''; };
+const ago = s => { const m = POS.minsSince(s); return m<1?'방금':m+'분'; };
+const itemText = o => o.items.map(i=>`${i.name}${i.opt?' '+i.opt:''} ${i.qty}`).join(' · ');
+function byView(v){
+  const L = orders.filter(VIEWS[v]);
+  if(v==='make') return L.sort((a,b)=>a.at<b.at?-1:1);
+  if(v==='ready') return L.sort((a,b)=>a.readyAt<b.readyAt?-1:1);
+  return L.sort((a,b)=>a.doneAt<b.doneAt?1:-1);
+}
+const saveChecks = () => { const live = {}; orders.forEach(o=>{ if(checks[o.id]) live[o.id]=checks[o.id]; }); checks = live; POS.store.set('counterChecks', JSON.stringify(checks)); };
+
+/* ---------- 그리기 ---------- */
+function renderSum(){
+  const tally = {};
+  byView('make').forEach(o=>o.items.forEach((i,k)=>{ if((checks[o.id]||[]).includes(k)) return; const key = i.name+(i.opt?' '+i.opt:''); tally[key]=(tally[key]||0)+i.qty; }));
+  const ks = Object.keys(tally).sort((a,b)=>tally[b]-tally[a]);
+  $('sum').innerHTML = '<span class="t">지금 만들 것</span>' + (ks.length ? ks.map(k=>`<span>${esc(k)}<b>${tally[k]}</b></span>`).join('') : '<span>없음</span>');
+}
+function renderList(){
+  const L = byView(view);
+  if(sel && !L.find(o=>o.id===sel)) sel = null;
+  $('list').innerHTML = L.length ? L.map(o=>{
+    const right = view==='make' ? `${ago(o.at)}<small>${o.status==='prep'?'준비 중':'접수'}</small>` : view==='ready' ? `완료 ${ago(o.readyAt)}` : `${o.status==='cancel'?'취소':'수령'} ${POS.hhmm(o.doneAt)}`;
+    return `<button class="ticket ${view==='make'?lvl(o):''} ${o.status==='prep'?'is-prep':''} ${fresh.has(o.id)?'fresh':''}" data-id="${esc(o.id)}" aria-pressed="${o.id===sel}">
+      <span class="no">${esc(o.no)}</span><span class="who">${esc(o.name)}</span><span class="el">${right}</span><span class="it">${esc(itemText(o))}</span></button>`;
+  }).join('') : `<div class="empty">${view==='make'?'들어온 주문이 없습니다. 잠시 숨 돌리세요.':view==='ready'?'손님을 기다리는 주문이 없습니다.':'오늘 처리한 주문이 아직 없습니다.'}</div>`;
+}
+function renderDetail(){
+  const o = orders.find(x=>x.id===sel);
+  if(!o){ $('detail').innerHTML = '<p class="hint">왼쪽에서 주문을 누르면 내용이 여기에 나옵니다. 누르는 순간 손님 화면에는 \'준비 중\'으로 바뀌어요.</p>'; return; }
+  const ck = checks[o.id] || [], total = o.items.length, done = o.items.filter((_,k)=>ck.includes(k)).length;
+  const active = o.status==='new' || o.status==='prep';
+  const items = o.items.map((i,k)=>`<button class="item ${ck.includes(k)||!active?'done':''}" data-k="${k}" ${active?'':'disabled'}>
+      <span class="q">${i.qty}<small>개</small></span>
+      <span><span class="nm">${esc(i.name)}</span>${i.cat==='굿즈'?'<span class="tag">굿즈</span>':''}${i.opt?`<span class="opt">${esc(i.opt)}</span>`:''}</span>
+      <span class="ck" aria-hidden="true"></span></button>`).join('');
+  const label = {new:'접수',prep:'준비 중',ready:'준비 완료',picked:'수령 완료',cancel:'취소'}[o.status];
+  let acts = '';
+  if(active) acts = `<div class="acts"><button class="btn hot go" id="ready">제조 완료 · 손님 호출</button></div>
+      <div class="acts"><button class="btn ghost" id="allck">전부 체크</button><span class="sp"></span><button class="btn danger ${armCancel===o.id?'arm':''}" id="cancel">${armCancel===o.id?'한 번 더 누르면 취소됩니다':'주문 취소'}</button></div>
+      <p class="hint">품목을 누르면 만든 것으로 체크됩니다. 체크하지 않아도 제조 완료를 누를 수 있어요. ${done}/${total} 완료</p>`;
+  else if(o.status==='ready') acts = `<div class="acts"><button class="btn hot go" id="picked">손님 수령 완료</button></div>
+      <div class="acts"><button class="btn" id="recall">다시 호출</button><button class="btn ghost" id="back">제조 대기로 되돌리기</button><span class="sp"></span><button class="btn danger ${armCancel===o.id?'arm':''}" id="cancel">${armCancel===o.id?'한 번 더 누르면 취소됩니다':'주문 취소'}</button></div>`;
+  else acts = `<p class="hint">${o.status==='cancel'?'취소된 주문이에요. 재고는 되돌려 놓았습니다.':'손님이 받아 간 주문이에요.'} ${POS.hhmm(o.doneAt)} 처리</p>`;
+  $('detail').innerHTML = `<div class="dh"><span class="no">${esc(o.no)}</span><span class="chip">${label}</span><span class="mute">${esc(o.name)} · ${POS.hhmm(o.at)} 접수 · ${won(o.total)}</span></div>
+    ${o.memo?`<div class="memo">요청: ${esc(o.memo)}</div>`:''}<div class="items">${items}</div>${acts}`;
+}
+function render(){
+  ['make','ready','log'].forEach(v=>$('n-'+v).textContent = byView(v).length);
+  renderSum(); renderList(); renderDetail();
+}
+
+/* ---------- 서버와 주고받기 ---------- */
+function beep(){
+  if(!sound || !ctx) return;
+  [0,.18].forEach(at=>{ const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
+    o.type='square'; o.frequency.value=1046.5; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.18,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.14);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.15); });
+}
+function apply(list){
+  const ids = new Set(list.map(o=>o.id));
+  if(known){
+    const news = list.filter(o=>!known.has(o.id) && o.status==='new');
+    if(news.length){ beep(); toast(news.length===1 ? `새 주문 ${news[0].no} 접수` : `새 주문 ${news.length}건 접수`); news.forEach(o=>{ fresh.add(o.id); setTimeout(()=>{ fresh.delete(o.id); }, 3000); }); }
+  }
+  known = ids; orders = list; saveChecks(); render();
+}
+function setLive(ok){
+  fails = ok ? 0 : fails + 1;
+  $('live').className = 'live' + (fails>=2?' bad':''); $('live').lastChild.textContent = fails>=2 ? '연결 끊김' : '연결됨';
+  $('offline').hidden = fails < 2;
+}
+function poll(){
+  clearTimeout(timer);
+  const seq = mutSeq;
+  POS.api('queue', {pin}).then(d=>{ setLive(true); if(seq===mutSeq) apply(d.orders); },
+    err=>{ if(err.code==='PIN'){ lockOut(); return; } setLive(false); })
+    .finally(()=>{ timer = setTimeout(poll, POS.cfg.POLL_STAFF_MS); });
+}
+/** 화면을 먼저 바꾸고(빠른 반응) 서버에 보냄. 실패하면 서버 값으로 되돌림 */
+function act(o, status, local, msg){
+  mutSeq++; Object.assign(o, local); render();
+  return POS.api('setStatus', {pin, id:o.id, status}).then(d=>{ if(msg) toast(msg); mutSeq++; poll(); return d; },
+    err=>{ toast(err.message,'bad'); mutSeq++; poll(); });
+}
+const stamp = () => { const d = new Date(), p = n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+const startPrep = o => { if(o.status==='new') act(o, 'prep', {status:'prep', prepAt:stamp()}); };
+
+/* ---------- 조작 ---------- */
+$('list').addEventListener('click', e=>{
+  const t = e.target.closest('.ticket'); if(!t) return;
+  sel = t.dataset.id; armCancel = null;
+  const o = orders.find(x=>x.id===sel); render();
+  if(o) startPrep(o);
+  if(matchMedia('(max-width:760px)').matches) $('detail').scrollIntoView({behavior:'smooth', block:'start'});
+});
+$('detail').addEventListener('click', e=>{
+  const o = orders.find(x=>x.id===sel); if(!o) return;
+  const it = e.target.closest('.item');
+  if(it){ const k = +it.dataset.k, c = checks[o.id] = checks[o.id] || []; c.includes(k) ? c.splice(c.indexOf(k),1) : c.push(k); saveChecks(); startPrep(o); render(); return; }
+  const id = (e.target.closest('button')||{}).id;
+  if(id==='allck'){ checks[o.id] = o.items.map((_,k)=>k); saveChecks(); startPrep(o); render(); }
+  if(id==='ready'){ act(o,'ready',{status:'ready', readyAt:stamp()}, `${o.no} 준비 완료 · 안내판에서 호출합니다`); sel = null; render(); }
+  if(id==='picked'){ act(o,'picked',{status:'picked', doneAt:stamp()}, `${o.no} 수령 완료`); sel = null; render(); }
+  if(id==='back'){ act(o,'back',{status:'prep', readyAt:''}, `${o.no} 제조 대기로 되돌렸어요`); }
+  if(id==='recall'){ POS.api('recall',{pin,id:o.id}).then(()=>toast(`${o.no} 다시 호출합니다`), err=>toast(err.message,'bad')); }
+  if(id==='cancel'){
+    if(armCancel===o.id){ armCancel = null; act(o,'cancel',{status:'cancel', doneAt:stamp()}, `${o.no} 주문을 취소했어요`); sel = null; render(); }
+    else { armCancel = o.id; render(); setTimeout(()=>{ if(armCancel===o.id){ armCancel = null; render(); } }, 4000); }
+  }
+});
+document.querySelectorAll('[data-v]').forEach(t=>t.addEventListener('click', ()=>{
+  view = t.dataset.v; sel = null; armCancel = null;
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-selected', String(x===t))); render();
+}));
+const sndLabel = () => { $('snd').setAttribute('aria-pressed', String(sound)); $('snd').textContent = sound ? '알림음 켜짐' : '알림음 꺼짐'; };
+$('snd').addEventListener('click', ()=>{ sound = !sound; POS.store.set('counterSound', sound?'1':'0'); sndLabel(); unlockAudio(); if(sound) beep(); });
+$('lock').addEventListener('click', ()=>{ POS.store.del('pin.staff'); location.reload(); });
+function unlockAudio(){ try{ ctx = ctx || new (window.AudioContext||window.webkitAudioContext)(); ctx.resume(); }catch(e){} }
+function lockOut(){ clearTimeout(timer); POS.store.del('pin.staff'); location.reload(); }
+setInterval(renderList, 15000);
+
+/* ---------- 품절 관리 ---------- */
+let soldItems = [], soldSeq = 0;
+function soldCount(){ const n = soldItems.reduce((a,it)=>a+it.options.filter(o=>o.paused).length,0); $('soldBtn').innerHTML = '품절 관리' + (n?`<b>${n}</b>`:''); }
+function renderSold(){
+  const cats = ['음료','간식','굿즈'];
+  $('soldList').innerHTML = cats.map(c=>{ const L = soldItems.filter(i=>i.cat===c); if(!L.length) return '';
+    return `<div class="sg"><h3>${c}</h3>${L.map(it=>{
+      const multi = it.options.length>1, allP = it.options.every(o=>o.paused);
+      return `<div class="si"><div class="top"><b>${esc(it.name)}</b>${multi?`<button class="btn mini" data-all="${esc(it.key)}" data-on="${!allP}">${allP?'전체 판매 재개':'전체 일시 품절'}</button>`:''}</div>
+        <div class="ops">${it.options.map(o=>`<button class="op" data-code="${esc(o.code)}" aria-pressed="${o.paused}">${o.value?esc(o.value):(o.paused?'일시 품절':'판매 중')}${o.stock!==null?` <small>${o.stock}개</small>`:''}${o.paused&&o.value?' <span class="x">일시 품절</span>':''}</button>`).join('')}</div></div>`;
+    }).join('')}</div>`; }).join('') || '<p class="hint">판매 중인 품목이 없어요.</p>';
+}
+function loadSold(){ const seq = soldSeq; return POS.api('staffMenu',{pin}).then(d=>{ if(seq!==soldSeq) return; soldItems = d.items; soldCount(); if(!$('sold').hidden) renderSold(); }, err=>{ if(!$('sold').hidden) toast(err.message,'bad'); }); }
+function setPaused(codes, on){
+  // 화면을 먼저 바꾸고 서버에 보냄. 보내는 중에 도착한 예전 목록은 무시(soldSeq)
+  soldSeq++; const mine = soldSeq;
+  soldItems.forEach(it=>it.options.forEach(o=>{ if(codes.includes(o.code)) o.paused = on; })); renderSold(); soldCount();
+  POS.api('setPaused',{pin, codes, paused:on}).then(()=>{ toast(on?'일시 품절로 바꿨어요':'다시 판매합니다'); if(mine===soldSeq){ soldSeq++; loadSold(); } },
+    err=>{ toast(err.message,'bad'); soldSeq++; loadSold(); });
+}
+$('soldBtn').addEventListener('click', ()=>{ $('sold').hidden = false; renderSold(); loadSold(); $('soldClose').focus(); });
+$('soldClose').addEventListener('click', ()=>{ $('sold').hidden = true; });
+$('sold').addEventListener('click', e=>{
+  if(e.target.id==='sold'){ $('sold').hidden = true; return; }
+  const op = e.target.closest('[data-code]');
+  if(op){ const on = op.getAttribute('aria-pressed')!=='true'; setPaused([op.dataset.code], on); return; }
+  const all = e.target.closest('[data-all]');
+  if(all){ const it = soldItems.find(i=>i.key===all.dataset.all); setPaused(it.options.map(o=>o.code), all.dataset.on==='true'); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('sold').hidden = true; });
+setInterval(()=>{ if(pin && $('sold').hidden) loadSold(); }, 60000);
+sndLabel();
+
+/* ---------- 시작 ---------- */
+POS.pinGate({level:'staff', testAction:'queue', title:'매대 주문 접수', desc:'직원 PIN을 입력하면 주문을 받기 시작합니다. 새 주문이 오면 알림음이 울려요.', button:'주문 받기 시작'}).then(r=>{
+  pin = r.pin; POS.keepAwake();
+  if(r.gesture) unlockAudio();
+  else document.addEventListener('pointerdown', unlockAudio, {once:true}); // 새로고침 후엔 화면을 한 번 눌러야 소리가 남
+  apply(r.data.orders); timer = setTimeout(poll, POS.cfg.POLL_STAFF_MS); loadSold();
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23ff6a00%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주문 안내판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/common.css">
+<style>
+/* 안내판 — 카페 픽업 전광판. 흰 바탕, 준비 완료 칸만 오렌지 색면에 흰 카드와 블랙 번호 */
+body{min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:24px max(3vw,16px) 16px}
+header h1{font-size:clamp(26px,3.2vw,40px);font-weight:850}
+header .sub{color:var(--mute);font-size:clamp(15px,1.5vw,19px)}
+header .clock{margin-inline-start:auto;font:800 clamp(22px,2.6vw,32px) var(--num);font-variant-numeric:tabular-nums}
+.board{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;padding:0 max(3vw,16px) 20px}
+.col{border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.prep{background:var(--card);border:var(--edge)}
+.ready{background:var(--card);border:3px solid var(--hot);box-shadow:0 18px 44px rgb(255 106 0/.14)}
+.ready h2{color:var(--hot2)}
+.col h2{font-size:clamp(24px,2.8vw,36px);display:flex;align-items:center;gap:12px;font-weight:850}
+.col h2 small{font:700 15px var(--num);padding:4px 12px;border-radius:999px;background:var(--panel);color:var(--ink)}
+.ready h2 small{background:var(--hot);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.ready .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.n{border-radius:18px;background:var(--panel);display:grid;place-items:center;padding:18px 8px;font:850 clamp(36px,4.4vw,58px)/1 var(--num);letter-spacing:-.03em;color:var(--mute)}
+.ready .n{background:var(--hot-soft);color:var(--ink);font-size:clamp(48px,6vw,84px);font-weight:900;padding:26px 8px}
+.ready .n.new{animation:pop 1s ease-in-out 4}
+@keyframes pop{50%{transform:scale(1.06);background:var(--hot);color:#fff;box-shadow:0 0 0 10px rgb(255 106 0/.18)}}
+.empty{opacity:.7;padding:10px 2px;font-weight:600}
+.more{opacity:.85;font-weight:700;align-self:center}
+.banner{position:fixed;inset:auto 0 0;transform:translateY(110%);transition:transform .35s ease;background:#111;color:#fff;text-align:center;padding:26px 16px;font-size:clamp(26px,3.8vw,48px);font-weight:800;z-index:5;letter-spacing:-.02em}
+.banner b{font-family:var(--num);color:var(--hot);font-weight:900}
+.banner.show{transform:none}
+.gate-box .big{margin-top:8px}
+.tools{position:fixed;inset-inline-end:16px;inset-block-end:16px;z-index:6;opacity:.35;transition:opacity .2s}
+.tools:hover,.tools:focus-within{opacity:1}
+.tools{display:flex;gap:8px}
+.tools .btn{border-radius:999px}
+.tools .home{background:var(--card);border:var(--edge);min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;color:var(--mute);text-decoration:none}
+.home:hover{color:var(--ink)}
+
+.drawer{position:fixed;inset-inline:0;inset-block-end:0;background:var(--bg);border-radius:28px 28px 0 0;padding:22px max(3vw,18px) 24px;z-index:7;box-shadow:0 -20px 50px rgb(0 0 0/.15);max-height:84vh;overflow:auto}
+.drawer h3{font-size:22px;margin-bottom:4px}
+.drawer .note{color:var(--mute);font-size:14px;margin:0 0 16px}
+.set{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px 14px;align-items:center;max-width:780px}
+.set label,.set .l{font-size:14px;color:var(--mute);font-weight:650}
+.set input[type=range]{width:100%;accent-color:var(--hot);min-height:44px}
+.set .row .btn{border-radius:999px}
+.hint{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font-size:14px;color:var(--mute);margin:10px 0 0}
+.set .off{opacity:.3;pointer-events:none}
+@media(max-width:600px){.board{grid-template-columns:1fr}.ready{order:-1}.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.ready .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.set{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="offline" id="offline" hidden>서버와 연결이 끊겼어요. 다시 연결하는 중…</div>
+<header>
+  <h1 id="title">주문 현황</h1>
+  <span class="sub">번호가 불리면 매대에서 받아 가세요</span>
+  <span class="clock num" id="clock">--:--</span>
+</header>
+<main class="board">
+  <section class="col prep" aria-labelledby="h-prep"><h2 id="h-prep">준비 중 <small id="c-prep"></small></h2><div class="grid" id="g-prep"></div></section>
+  <section class="col ready" aria-labelledby="h-ready"><h2 id="h-ready">준비 완료 <small id="c-ready"></small></h2><div class="grid" id="g-ready" aria-live="polite"></div></section>
+</main>
+<div class="banner" id="banner" role="status"></div>
+<div class="tools"><a class="btn home" href="staff.html" aria-label="스태프 시작 화면으로">← 처음으로</a><button class="btn ink" id="openDrawer" aria-expanded="false" aria-controls="drawer">음성 설정</button></div>
+
+<section class="drawer" id="drawer" hidden aria-label="음성 설정">
+  <h3>음성 안내 설정</h3>
+  <p class="note">이 태블릿에만 저장됩니다. 값을 바꾸면 예시 번호로 바로 들려 드려요.</p>
+  <div class="set">
+    <span class="l">안내 방식</span><div class="row" id="modeRow">
+      <button class="btn" data-mode="both">벨 + 음성</button><button class="btn" data-mode="bell">벨만</button><button class="btn" data-mode="voice">음성만</button></div>
+    <label for="bellSel" class="bellOnly">벨 소리</label>
+    <div class="row bellOnly"><select class="field" id="bellSel" style="width:auto;flex:1;min-width:12em"></select><button class="btn" id="bellTry">들어보기</button></div>
+    <label for="voiceSel" class="voiceOnly">목소리</label><select class="field voiceOnly" id="voiceSel"></select>
+    <label for="phraseIn" class="voiceOnly">안내 멘트</label>
+    <div class="voiceOnly">
+      <textarea class="field" id="phraseIn" rows="2" maxlength="120"></textarea>
+      <p class="hint"><b>{번호}</b> 자리에 주문번호가 들어갑니다. 빼고 쓰면 멘트 앞에 번호를 붙여 읽어요. 쉼표나 마침표에서 잠깐 쉬어 읽습니다.</p>
+      <div class="row" style="margin-top:6px">
+        <button class="btn" data-p="{번호}번, 주문하신 분! 준비됐어요. 매대에서 받아 가세요.">예시 1</button>
+        <button class="btn" data-p="{번호}번 고객님, 주문하신 메뉴 나왔습니다. 맛있게 드세요!">예시 2</button>
+        <button class="btn" id="phraseTry">이 멘트로 듣기</button>
+      </div>
+    </div>
+    <label for="rate" class="voiceOnly">말하기 속도 <output id="rateV"></output></label><input class="voiceOnly" type="range" id="rate" min="0.75" max="1.15" step="0.05">
+    <label for="pitch" class="voiceOnly">목소리 높이 <output id="pitchV"></output></label><input class="voiceOnly" type="range" id="pitch" min="0.8" max="1.3" step="0.05">
+    <span class="l">반복 횟수</span><div class="row"><button class="btn rep" data-n="1">1번</button><button class="btn rep" data-n="2">2번</button><button class="btn rep" data-n="3">3번</button></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn hot" id="testAll">지금 설정으로 시험</button><span class="sp" style="flex:1"></span><button class="btn" id="closeDrawer">닫기</button></div>
+  <p class="status" id="voiceStatus">음성 확인 중…</p>
+  <p class="status" id="speechState">음성 상태: 대기</p>
+</section>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <h2>안내판을 시작할까요?</h2>
+    <p>브라우저 정책상 화면을 한 번 눌러야 벨소리와 음성 안내가 켜집니다. 시작하면 화면 꺼짐 방지도 함께 요청해요.</p>
+    <button class="btn hot big" id="start">안내 시작</button>
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/api.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const { esc, store } = POS;
+let audioCtx = null, voice = null, koVoices = [], seen = null, fresh = null, fails = 0, timer = null;
+let rate = +store.get('rate', .9), pitch = +store.get('pitch', 1.05), repeat = +store.get('repeat', 2);
+const DEFAULT_PHRASE = '{번호}번, 주문하신 분! 준비됐어요. 매대에서 받아 가세요.';
+let phrase = store.get('phraseText', DEFAULT_PHRASE);
+const MAX_READY = 12;
+
+/* ---------- 그리기 ---------- */
+function render(d){
+  const prep = d.prep, ready = d.ready;
+  $('g-prep').innerHTML = prep.length ? prep.slice(0,24).map(n=>`<div class="n">${esc(n)}</div>`).join('') + (prep.length>24?`<div class="more">외 ${prep.length-24}건</div>`:'') : '<div class="empty">대기 중인 주문이 없습니다</div>';
+  $('g-ready').innerHTML = ready.length ? ready.slice(0,MAX_READY).map(r=>`<div class="n${r.no===fresh?' new':''}">${esc(r.no)}</div>`).join('') + (ready.length>MAX_READY?`<div class="more">외 ${ready.length-MAX_READY}건</div>`:'') : '<div class="empty">아직 준비된 주문이 없습니다</div>';
+  $('c-prep').textContent = prep.length + '건'; $('c-ready').textContent = ready.length + '건';
+}
+function poll(){
+  clearTimeout(timer);
+  POS.api('board').then(d=>{
+    fails = 0; $('offline').hidden = true;
+    const keys = d.ready.map(r=>r.no+'@'+r.readyAt);
+    if(seen){
+      // 새로 준비 완료됐거나 '다시 호출'로 시각이 바뀐 번호를 오래된 것부터 부름
+      d.ready.filter(r=>!seen.has(r.no+'@'+r.readyAt)).sort((a,b)=>a.readyAt<b.readyAt?-1:1).forEach(r=>{ if(!queue.includes(r.no)) queue.push(r.no); });
+      runQueue();
+    }
+    seen = new Set(keys); render(d);
+  }, ()=>{ fails++; $('offline').hidden = fails < 2; })
+  .finally(()=>{ timer = setTimeout(poll, POS.cfg.POLL_STAFF_MS); });
+}
+
+/* ---------- 띵동 ---------- */
+function tone(freq, at, dur){
+  const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain(), g2 = audioCtx.createGain();
+  o.type='sine'; o.frequency.value=freq; o2.type='triangle'; o2.frequency.value=freq*2; g2.gain.value=.12;
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(audioCtx.destination);
+  const t = audioCtx.currentTime + at;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.6,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.start(t); o2.start(t); o.stop(t+dur); o2.stop(t+dur);
+}
+/** 음 하나: 주파수, 시작(초), 길이(초), 파형, 크기, 배음 [배수, 크기] 목록 */
+function note(f, at, dur, type, vol, partials){
+  const t = audioCtx.currentTime + at, g = audioCtx.createGain();
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  g.connect(audioCtx.destination);
+  [[1,1]].concat(partials||[]).forEach(([m,v])=>{
+    const o = audioCtx.createOscillator(), pg = audioCtx.createGain();
+    o.type = type||'sine'; o.frequency.value = f*m; pg.gain.value = v; o.connect(pg); pg.connect(g); o.start(t); o.stop(t+dur+.05);
+  });
+}
+const BELL = 0.55, HZ = {G4:392, C5:523.25, D5:587.33, E5:659.25, G5:783.99, A5:880, C6:1046.5, E6:1318.5};
+/* 벨 종류: 이름, 만드는 법, 길이(밀리초) */
+const BELLS = {
+  dingdong:  {n:'띵동 (기본)',          ms:1700, play:()=>{ tone(HZ.E5,0,1.1); tone(HZ.C5,.55,1.4); }},
+  ddd:       {n:'딩동댕 (안내 방송)',    ms:1900, play:()=>{ [HZ.G4,HZ.C5,HZ.E5].forEach((f,i)=>note(f,i*.42,1.2,'sine',BELL,[[2,.15],[3,.05]])); }},
+  westmin:   {n:'4음 차임',              ms:2600, play:()=>{ [HZ.E5,HZ.C5,HZ.D5,HZ.G4].forEach((f,i)=>note(f,i*.55,1.3,'sine',BELL,[[2,.2],[4,.06]])); }},
+  glass:     {n:'맑은 종',               ms:2200, play:()=>{ note(HZ.C6,0,2.0,'sine',.45,[[2.76,.25],[5.4,.12],[8.9,.05]]); note(HZ.G5,.9,1.8,'sine',.35,[[2.76,.2],[5.4,.1]]); }},
+  marimba:   {n:'마림바',                ms:1200, play:()=>{ [HZ.G5,HZ.C6,HZ.G5,HZ.C6].forEach((f,i)=>note(f,i*.16,.45,'sine',.5,[[4,.12],[10,.03]])); }},
+  xylo:      {n:'실로폰 올림',           ms:1300, play:()=>{ [HZ.C5,HZ.E5,HZ.G5,HZ.C6].forEach((f,i)=>note(f,i*.13,.6,'triangle',.45,[[3,.08]])); note(HZ.E6,.55,.8,'triangle',.3); }},
+  pager:     {n:'호출벨 삐삐삐',         ms:1300, play:()=>{ [0,.32,.64].forEach(at=>{ note(1318.5,at,.18,'square',.12); note(1046.5,at+.1,.16,'square',.1); }); }},
+  soft:      {n:'부드러운 알림',         ms:1500, play:()=>{ note(HZ.A5,0,1.2,'sine',.4,[[2,.08]]); note(HZ.E6,.25,1.2,'sine',.3,[[2,.05]]); }}
+};
+let mode = store.get('annMode','both'), bell = store.get('bell','dingdong');
+if(!BELLS[bell]) bell = 'dingdong';
+const chime = (key) => new Promise(res=>{ const b = BELLS[key||bell]; if(!audioCtx || !b) return res(); try{ audioCtx.resume(); b.play(); }catch(e){} setTimeout(res, b.ms); });
+
+/* ---------- 음성 ---------- */
+const letters = {A:'에이',B:'비',C:'씨',D:'디',E:'이'};
+function sino(n){ if(n===0) return '영'; const d=['','일','이','삼','사','오','육','칠','팔','구'], u=['','십','백','천'], s=String(n); let r=''; for(let i=0;i<s.length;i++){ const k=+s[i], p=s.length-1-i; if(!k) continue; r += (k===1&&p>0?'':d[k]) + u[p]; } return r; }
+function spell(no){ const m = /^([A-Z]*)(\d+)$/.exec(no); return m ? [...m[1]].map(c=>letters[c]||c).join(' ') + ' ' + sino(+m[2]) : no; }
+function announce(no){
+  const t = (phrase||'').trim() || DEFAULT_PHRASE, n = spell(no) + ' ';
+  return /\{\s*번\s*호\s*\}/.test(t) ? t.replace(/\{\s*번\s*호\s*\}/g, n) : n + '번, ' + t;
+}
+const score = v => (/premium|프리미엄/i.test(v.name)?6:0)+(/enhanced|향상/i.test(v.name)?5:0)+(/neural|natural|online/i.test(v.name)?4:0)+(/google/i.test(v.name)?3:0)+(/samsung/i.test(v.name)?2:0)+(!v.localService?1:0);
+function fillVoices(){
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  koVoices = vs.filter(v=>/^ko/i.test(v.lang.replace('_','-'))).sort((a,b)=>score(b)-score(a));
+  $('voiceSel').innerHTML = koVoices.length ? koVoices.map((v,i)=>`<option value="${i}">${esc(v.name)}${v.localService?' · 기기':' · 온라인'}</option>`).join('') : '<option>한국어 음성 없음</option>';
+  const saved = store.get('voice',''), idx = Math.max(0, koVoices.findIndex(v=>v.name===saved));
+  $('voiceSel').value = String(idx); voice = koVoices[idx] || null;
+  $('voiceStatus').textContent = !window.speechSynthesis ? '이 브라우저는 음성 안내를 지원하지 않습니다. 벨소리만 울립니다.' : voice ? `한국어 음성: ${voice.name}` : '한국어 음성을 찾지 못했습니다. 기기 설정에서 한국어 음성을 설치해 주세요.';
+}
+const keep = [];
+const setState = t => { $('speechState').textContent = '음성 상태: ' + t; };
+function utter(text){ const u = new SpeechSynthesisUtterance(text); u.lang='ko-KR'; if(voice) u.voice = voice; u.rate = rate; u.pitch = pitch; u.volume = 1; keep.push(u); if(keep.length>20) keep.shift(); return u; }
+function speak(text){
+  return new Promise(res=>{
+    if(!window.speechSynthesis){ setState('지원하지 않는 브라우저'); return res(); }
+    const ss = speechSynthesis; if(ss.speaking||ss.pending) ss.cancel(); if(ss.paused) ss.resume();
+    const u = utter(text); let started = false;
+    const done = ()=>{ clearTimeout(to); clearTimeout(chk); res(); };
+    const to = setTimeout(done, 12000), chk = setTimeout(()=>{ if(!started) setState('읽기가 시작되지 않았어요. 음성 설정에서 시험해 보세요'); }, 2500);
+    u.onstart = ()=>{ started = true; setState('읽는 중'); }; u.onend = ()=>{ setState('정상 작동'); done(); }; u.onerror = e=>{ setState('오류('+(e.error||'알 수 없음')+')'); done(); };
+    setTimeout(()=>{ ss.speak(u); ss.resume(); }, 60);
+  });
+}
+function speakNow(text){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u = utter(text); u.onstart=()=>setState('읽는 중'); u.onend=()=>setState('정상 작동'); u.onerror=e=>setState('오류('+(e.error||'알 수 없음')+')'); speechSynthesis.speak(u); }
+const queue = []; let busy = false, bannerTimer = null;
+async function runQueue(){
+  if(busy) return; busy = true;
+  while(queue.length){
+    const no = queue.shift(); fresh = no;
+    clearTimeout(bannerTimer); $('banner').innerHTML = `<b>${esc(no)}</b>번 주문이 준비되었습니다`; $('banner').classList.add('show');
+    if(mode==='bell'){
+      // 벨만: 반복 횟수만큼 벨을 울림
+      for(let i=0;i<repeat;i++){ await chime(); await new Promise(r=>setTimeout(r,400)); }
+    } else {
+      if(mode==='both') await chime();
+      for(let i=0;i<repeat;i++){ await speak(announce(no)); await new Promise(r=>setTimeout(r,800)); }
+    }
+  }
+  busy = false; bannerTimer = setTimeout(()=>$('banner').classList.remove('show'), 1500);
+}
+
+/* ---------- 설정 패널 ---------- */
+const showVals = ()=>{
+  $('rateV').textContent = rate.toFixed(2)+'배'; $('pitchV').textContent = pitch.toFixed(2);
+  document.querySelectorAll('.rep').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.n===repeat)));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===mode)));
+  // 고른 방식에 쓰지 않는 설정은 흐리게
+  document.querySelectorAll('.voiceOnly').forEach(el=>el.classList.toggle('off', mode==='bell'));
+  document.querySelectorAll('.bellOnly').forEach(el=>el.classList.toggle('off', mode==='voice'));
+};
+$('bellSel').innerHTML = Object.keys(BELLS).map(k=>`<option value="${k}">${BELLS[k].n}</option>`).join('');
+$('bellSel').value = bell;
+const unlock = ()=>{ try{ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} };
+$('bellSel').addEventListener('change', e=>{ bell = e.target.value; store.set('bell', bell); unlock(); chime(); });
+$('bellTry').addEventListener('click', ()=>{ unlock(); chime(); });
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click', ()=>{ mode = b.dataset.mode; store.set('annMode', mode); showVals(); }));
+$('rate').value = rate; $('pitch').value = pitch; $('phraseIn').value = phrase; showVals();
+$('rate').addEventListener('input', e=>{ rate = +e.target.value; store.set('rate',rate); showVals(); });
+$('pitch').addEventListener('input', e=>{ pitch = +e.target.value; store.set('pitch',pitch); showVals(); });
+['rate','pitch'].forEach(k=>$(k).addEventListener('change', ()=>speakNow(announce('A27'))));
+$('voiceSel').addEventListener('change', e=>{ voice = koVoices[+e.target.value]||null; if(voice) store.set('voice', voice.name); speakNow(announce('A27')); });
+$('phraseIn').addEventListener('input', e=>{ phrase = e.target.value; store.set('phraseText', phrase); });
+$('phraseTry').addEventListener('click', ()=>speakNow(announce('A27')));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click', ()=>{ phrase = b.dataset.p; $('phraseIn').value = phrase; store.set('phraseText', phrase); speakNow(announce('A27')); }));
+document.querySelectorAll('.rep').forEach(b=>b.addEventListener('click', ()=>{ repeat = +b.dataset.n; store.set('repeat',repeat); showVals(); }));
+$('testAll').addEventListener('click', ()=>{ unlock(); queue.push('A27'); runQueue(); });
+const toggle = open => { $('drawer').hidden = !open; $('openDrawer').setAttribute('aria-expanded', String(open)); };
+$('openDrawer').addEventListener('click', ()=>toggle($('drawer').hidden));
+$('closeDrawer').addEventListener('click', ()=>toggle(false));
+
+/* ---------- 시작 ---------- */
+$('start').addEventListener('click', ()=>{
+  try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){}
+  // 무음 발화로는 음성 권한이 안 열리는 기기가 있어 실제로 들리는 문장을 이 터치 순간에 읽음
+  try{ fillVoices(); speakNow('주문 안내를 시작합니다.'); }catch(e){}
+  POS.keepAwake(); $('gate').hidden = true; poll();
+});
+const clock = ()=>{ const n = new Date(); $('clock').textContent = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); };
+clock(); setInterval(clock, 10000);
+if(window.speechSynthesis){ fillVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', fillVoices); } else fillVoices();
+POS.api('menu').then(d=>{ if(d.shopName) $('title').textContent = d.shopName + ' 주문 현황'; }, ()=>{});
+}
+</script>
+</body>
+</html>
